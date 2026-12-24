@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  CREATED
+  ACTIVE
+  CANCELLING
+  CANCELLED
+  COMPLETED
+  HALTED
+  EXPIRED
+  PENDING
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String?
+  avatarUrl      String?
+  googleId       String?  @unique
+  plan           Plan     @default(FREE)
+  trialEndsAt    DateTime
+  trialDaysTotal Int      @default(14)
+  accessUntil    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  links         Link[]
+  clicks        Click[]
+  subscriptions Subscription[]
+
+  @@index([plan, accessUntil])
+}
+
+model Link {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  longUrl       String    @db.Text
+  title         String?
+  isActive      Boolean   @default(true)
+  clicks        Int       @default(0)
+  lastClickedAt DateTime?
+  userId        String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clickEvents Click[]
+
+  @@index([userId, createdAt])
+  @@index([userId, isActive])
+  @@index([userId, clicks])
+}
+
+model Click {
+  id        String   @id @default(cuid())
+  linkId    String
+  userId    String
+  clickedAt DateTime @default(now())
+  referrer  String?
+  device    String?
+  browser   String?
+  os        String?
+  country   String?
+  city      String?
+  ipHash    String?
+
+  link Link @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([linkId, clickedAt])
+  @@index([userId, clickedAt])
+  @@index([clickedAt])
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String
+  status                 SubscriptionStatus @default(CREATED)
+  amount                 Int                @default(9900)
+  currency               String             @default("INR")
+  razorpaySubscriptionId String?            @unique
+  razorpayPaymentId      String?
+  razorpayCustomerId     String?
+  currentStart           DateTime?
+  currentEnd             DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model WebhookEvent {
+  id         String   @id
+  provider   String
+  eventType  String?
+  receivedAt DateTime @default(now())
+}

@@ -1,0 +1,150 @@
+/* Hallmark · custom build · genre: playful · palette: Sunbeam #FFE45C, Porcelain #F6F4FC, Charcoal #2B2B2B, Wisteria #8D75E8, Iris #6558E8 · type: Bricolage Grotesque display + DM Sans body · idea: a link-cutting workbench on sunbeam paper, with hard violet shadows and ticket-shaped results · tokens: every colour and face is lifted into this file, the only colour-literal block · nav: porcelain bar with a sunbeam sticker logo, quiet text links and one primary CTA · footer: charcoal band carrying the brand, the same four section anchors, and a single note, not a sitemap */
+
+:root {
+  color-scheme: light;
+
+  /* Supplied swatches */
+  --color-sunbeam: #ffe45c;
+  --color-paper: #f6f4fc;
+  --color-ink: #2b2b2b;
+  --color-wisteria: #8d75e8;
+  --color-iris: #6558e8;
+
+  /* Tints derived from the swatches */
+  --color-sunbeam-soft: #fff6cc;
+  --color-sunbeam-deep: #d8b32c;
+  --color-surface: #fefdff;
+  --color-paper-2: #efebfa;
+  --color-paper-3: #e6e0f7;
+  --color-violet-soft: #e7e0fc;
+  --color-violet-mid: #d5c9f2;
+  --color-accent-soft: #ede9fc;
+
+  /* Ink and rules */
+  --color-ink-2: #383645;
+  --color-ink-3: #4b4859;
+  --color-ink-soft: #5c586e;
+  --color-on-ink: #f6f4fc;
+  --color-on-ink-muted: #cfc8e6;
+  --color-rule: #ddd7ee;
+  --color-rule-strong: #c4bbdd;
+  --color-track: #e4def3;
+
+  /* Action (Iris tuned for text contrast) */
+  --color-accent: #5b4ddb;
+  --color-accent-hover: #4d40c7;
+  --color-accent-strong: #4035a8;
+  --color-accent-ink: #fdfcff;
+
+  /* Feedback */
+  --color-danger: #b0322c;
+  --color-danger-strong: #7e211d;
+  --color-danger-ink: #fdfcff;
+  --color-error-bg: #fce9e7;
+  --color-error-border: #e7b3ad;
+  --color-error-text: #9a2b2b;
+  --color-success-bg: #e3f4ea;
+  --color-success-border: #a9d9c0;
+  --color-success-text: #1f6b4a;
+
+  /* Focus, overlay, shadows */
+  --color-focus: #4035a8;
+  --color-focus-dark: #ffe45c;
+  --color-focus-on-color: #fdfcff;
+  --color-overlay: rgba(36, 34, 48, 0.6);
+  --color-shadow-soft: rgba(43, 43, 43, 0.12);
+  --color-shadow-ink: rgba(43, 43, 43, 0.08);
+  --color-paper-a70: rgba(254, 253, 255, 0.72);
+  --color-ink-a08: rgba(43, 43, 43, 0.08);
+  --color-sunbeam-a35: rgba(255, 228, 92, 0.35);
+
+  /* Typefaces */
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', sans-serif;
+  --font-body: 'DM Sans', 'Verdana', sans-serif;
+
+  /* Type scale */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: clamp(1.625rem, 1.2vw + 1.2rem, 2rem);
+  --text-title: clamp(2rem, 2.2vw + 1.3rem, 2.875rem);
+  --text-display: clamp(2.875rem, 5.6vw + 0.6rem, 5.5rem);
+  --text-stat: clamp(1.625rem, 1.6vw + 1.2rem, 2.125rem);
+
+  --leading-none: 0.96;
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-normal: 1.55;
+
+  --tracking-display: -0.035em;
+  --tracking-title: -0.02em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* Spacing on a 4px grid */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 24px;
+  --space-2xl: 28px;
+  --space-3xl: 32px;
+  --space-4xl: 36px;
+  --space-5xl: 40px;
+  --space-6xl: 48px;
+  --space-7xl: 56px;
+  --space-8xl: 64px;
+  --space-9xl: 72px;
+  --space-10xl: 80px;
+  --space-11xl: 96px;
+  --space-12xl: 112px;
+  --space-13xl: 128px;
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 30px;
+  --radius-3xl: 40px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --dur-micro: 110ms;
+  --dur-short: 180ms;
+  --dur-long: 300ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Layering */
+  --z-sticky: 10;
+  --z-drawer: 60;
+  --z-modal: 80;
+
+  /* Hard offset shadows from the playful utility direction */
+  --shadow-hard-sm: 3px 3px 0 var(--color-ink);
+  --shadow-hard: 5px 5px 0 var(--color-ink);
+  --shadow-stage: 12px 12px 0 var(--color-wisteria);
+  --shadow-sheet: 6px 6px 0 var(--color-ink);
+  --shadow-modal: 8px 8px 0 var(--color-ink);
+  --shadow-card: 4px 4px 0 var(--color-violet-mid);
+
+  /* Layout */
+  --container-max: 1160px;
+  --sidebar-width: 272px;
+  --control-h: 48px;
+  --control-h-sm: 40px;
+  --control-h-lg: 52px;
+}

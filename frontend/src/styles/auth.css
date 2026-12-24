@@ -1,0 +1,285 @@
+/* Sign in and sign up: a sunbeam side panel beside a surface form sheet. */
+
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: var(--space-8xl);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 1040px;
+  min-height: 84px;
+  margin-inline: auto;
+  padding: var(--space-md) var(--space-xl);
+}
+
+.auth-top__back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.auth-top__back:hover {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: stretch;
+  width: 100%;
+  max-width: 1040px;
+  margin: auto;
+  padding-inline: var(--space-xl);
+}
+
+.auth-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3xl);
+  padding: var(--space-5xl) var(--space-4xl);
+  overflow: hidden;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-2xl) 0 0 var(--radius-2xl);
+  background-color: var(--color-sunbeam);
+  color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-wisteria);
+}
+
+.auth-aside::after {
+  position: absolute;
+  right: -48px;
+  bottom: -48px;
+  width: 164px;
+  height: 164px;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-violet-soft);
+  content: "";
+}
+
+.auth-aside > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-aside__copy h2 {
+  max-width: 13ch;
+  color: var(--color-ink);
+  font-size: clamp(2rem, 2.4vw + 1rem, 2.875rem);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-display);
+  line-height: 0.98;
+}
+
+.auth-aside__copy p {
+  max-width: 45ch;
+  margin-top: var(--space-md);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+}
+
+.auth-aside__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-xl);
+  border-top: 1.5px dashed var(--color-ink);
+}
+
+.auth-aside__facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  color: var(--color-ink);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.45;
+}
+
+.auth-aside__facts li svg {
+  flex: 0 0 auto;
+  margin-top: var(--space-3xs);
+}
+
+.auth-aside__specimen {
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-hard-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.auth-aside__host {
+  color: var(--color-ink-soft);
+  font-weight: var(--weight-medium);
+}
+
+.auth-aside__slug {
+  color: var(--color-accent-strong);
+}
+
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5xl) var(--space-4xl);
+  border: 2px solid var(--color-ink);
+  border-left-width: 0;
+  border-radius: 0 var(--radius-2xl) var(--radius-2xl) 0;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-ink);
+}
+
+.auth-main__head {
+  margin-bottom: var(--space-2xl);
+}
+
+.auth-main__head h1 {
+  color: var(--color-ink);
+  font-size: clamp(1.875rem, 1.6vw + 1.2rem, 2.375rem);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-title);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.auth-main__head p {
+  max-width: 48ch;
+  margin-top: var(--space-xs);
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
+  line-height: 1.55;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.auth-form .field__help {
+  min-height: 20px;
+}
+
+.auth-form .form-alert {
+  margin-bottom: var(--space-2xs);
+}
+
+.auth-form .btn--lg {
+  margin-top: var(--space-2xs);
+}
+
+.auth-hint {
+  padding: var(--space-sm) var(--space-md);
+  border: 1.5px solid var(--color-sunbeam-deep);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-sunbeam-soft);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block: var(--space-xl);
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--color-rule);
+  content: "";
+}
+
+.auth-foot {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+  color: var(--color-ink-soft);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.auth-foot a {
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.auth-foot a:hover {
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
+  .auth-main {
+    padding: var(--space-4xl) var(--space-3xl);
+    border-left-width: 2px;
+    border-radius: var(--radius-2xl);
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-top {
+    min-height: 72px;
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .auth-shell {
+    padding-inline: var(--space-md);
+  }
+
+  .auth-main {
+    padding: var(--space-3xl) var(--space-lg);
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+
+  .auth-main__head {
+    margin-bottom: var(--space-xl);
+  }
+}
