@@ -36,6 +36,61 @@ function hostOf(url) {
   }
 }
 
+// Catches values copied from a template and never replaced, e.g.
+// "https://YOUR-RENDER-SERVICE.onrender.com" or "postgresql://USER:PASSWORD@HOST/DBNAME".
+function looksLikePlaceholder(value) {
+  const text = String(value || '').trim();
+  return (
+    /YOUR[-_]/i.test(text) ||
+    /PASTE_/i.test(text) ||
+    /replace-with/i.test(text) ||
+    /USER:PASSWORD@HOST/i.test(text) ||
+    /@HOST\//i.test(text) ||
+    /\bDBNAME\b/i.test(text) ||
+    /\bchangeme\b/i.test(text) ||
+    /<[^>]+>/.test(text)
+  );
+}
+
+function failEnv(message) {
+  throw new Error(`[shortly] ${message}`);
+}
+
+if (isProd) {
+  const urlVars = {
+    API_BASE_URL: process.env.API_BASE_URL,
+    SHORT_BASE_URL: process.env.SHORT_BASE_URL,
+    CLIENT_URL: process.env.CLIENT_URL,
+    GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+    RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
+    RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
+    RAZORPAY_PLAN_ID: process.env.RAZORPAY_PLAN_ID,
+    RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET,
+  };
+  for (const [key, value] of Object.entries(urlVars)) {
+    if (value && looksLikePlaceholder(value)) {
+      failEnv(`${key} still contains a placeholder. Set it to the real value in Render → Environment, or remove it if unused.`);
+    }
+  }
+  if (process.env.DATABASE_URL && looksLikePlaceholder(process.env.DATABASE_URL)) {
+    failEnv('DATABASE_URL still contains a placeholder. Paste the real Neon/PostgreSQL connection string into Render → Environment.');
+  }
+  if (process.env.DATABASE_URL && !/^postgres(ql)?:\/\//i.test(process.env.DATABASE_URL.trim())) {
+    failEnv('DATABASE_URL must start with postgresql:// (copy it from Neon → Connect).');
+  }
+  if (!process.env.API_BASE_URL) {
+    console.warn('[shortly] API_BASE_URL is not set; defaulting to localhost. Set it to your Render service URL (https://<service>.onrender.com) so short links and QR codes use the public host.');
+  }
+  if (!process.env.SHORT_BASE_URL) {
+    console.warn('[shortly] SHORT_BASE_URL is not set; it falls back to API_BASE_URL. Set both to your Render service URL (or custom short domain).');
+  }
+  if (!process.env.CLIENT_URL) {
+    console.warn('[shortly] CLIENT_URL is not set; defaulting to localhost. Set it to your Vercel frontend URL (https://<project>.vercel.app).');
+  }
+}
+
 const clientOrigins = new Set(
   clientUrl
     .split(',')
@@ -50,7 +105,15 @@ if (!isProd) {
 
 const jwtSecret = process.env.JWT_SECRET || (isProd ? '' : 'shortly-local-development-secret-change-me');
 if (!jwtSecret) {
-  throw new Error('JWT_SECRET is required when NODE_ENV=production.');
+  failEnv('JWT_SECRET is required when NODE_ENV=production. Generate one with: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"');
+}
+if (isProd) {
+  if (looksLikePlaceholder(jwtSecret) || jwtSecret.length < 32) {
+    failEnv('JWT_SECRET looks like a placeholder or is too short. Paste a 48-byte random hex value (at least 32 characters) into Render → Environment.');
+  }
+  if (process.env.IP_HASH_SALT && looksLikePlaceholder(process.env.IP_HASH_SALT)) {
+    failEnv('IP_HASH_SALT still contains a placeholder. Paste a second random hex value into Render → Environment.');
+  }
 }
 
 const paymentsMockRequested = bool(process.env.PAYMENTS_MOCK, false);

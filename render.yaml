@@ -1,0 +1,49 @@
+# Render Blueprint for the Shortly backend.
+# Dashboard alternative: create a Web Service manually with Root Directory = backend,
+# Build Command = npm ci, Start Command = npm start, Health Check Path = /health.
+services:
+  - type: web
+    name: shortly-api
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # Paste your Neon direct (unpooled) connection string.
+      - key: DATABASE_URL
+        sync: false
+      # Render generates and stores both secrets on first deploy.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IP_HASH_SALT
+        generateValue: true
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TRIAL_DAYS
+        value: "14"
+      - key: TRIAL_LINK_LIMIT
+        value: "25"
+      - key: PAYMENTS_MOCK
+        value: "false"
+      - key: LOG_REQUESTS
+        value: "false"
+      # Add these three in Render -> Environment after the first deploy:
+      # API_BASE_URL   = https://<your-service>.onrender.com
+      # SHORT_BASE_URL = https://<your-service>.onrender.com
+      # CLIENT_URL     = https://<your-vercel-project>.vercel.app
+      #
+      # Add these only when you enable Razorpay (same mode for all three):
+      # RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_PLAN_ID, RAZORPAY_WEBHOOK_SECRET
+      #
+      # Add these only when you enable Google login:
+      # GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL

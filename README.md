@@ -77,7 +77,7 @@ npm run seed
 npm run dev
 ```
 
-The API starts on `http://localhost:4000`. `npm run dev` uses `node --watch`; `npm start` runs it without watching. Health checks: `GET /health` and `GET /api/health`.
+The API starts on `http://localhost:4000`. `npm run dev` uses `node --watch`; `npm start` applies pending Prisma migrations (`prisma migrate deploy`) and then starts the API without watching. Health checks: `GET /health` and `GET /api/health`.
 
 `npm run seed` creates or resets **one** demo workspace and leaves other accounts alone. It wipes the demo account's links and subscriptions and recreates 6 sample links (5 active, 1 paused) pointing at `example.com`, with 101 synthetic clicks spread over 14 days.
 
@@ -186,7 +186,7 @@ Backend (`backend/`):
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Start the API with `node --watch` on `PORT` (4000). |
-| `npm start` | Start the API without watching. |
+| `npm start` | Apply pending Prisma migrations, then start the API without watching (used on Render). |
 | `npm run prisma:generate` | Regenerate the Prisma client (also runs on `postinstall`). |
 | `npm run prisma:migrate` | `prisma migrate dev` for creating new migrations locally. |
 | `npm run prisma:deploy` | `prisma migrate deploy` for applying committed migrations (local or production). |

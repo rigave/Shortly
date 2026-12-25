@@ -37,7 +37,7 @@ Nothing in this repository is committed yet (`frontend/vercel.json` still contai
 2. In the project dashboard open **Connect** and copy a connection string. It looks like:
    `postgresql://user:password@ep-xxxx.region.aws.neon.tech/shortly?sslmode=require`
 3. Use the **direct (unpooled)** connection string for `DATABASE_URL`. Prisma migrations are safest over a direct connection, and the API holds a small Prisma pool. If you prefer Neon's pooled `-pooler` host at runtime, add `directUrl = env("DIRECT_URL")` to `datasource db` in `backend/prisma/schema.prisma` and give the Render service both `DATABASE_URL` (pooled) and `DIRECT_URL` (direct); `prisma migrate deploy` then uses `DIRECT_URL`. The current schema uses only `DATABASE_URL`.
-4. Create the tables by applying the committed migration from your machine (or from Render's pre-deploy command, see below):
+4. Create the tables by applying the committed migration from your machine (or let Render apply it at startup — see step 2, where `npm start` runs `prisma migrate deploy`):
 
    ```bash
    cd backend
@@ -62,18 +62,23 @@ Nothing in this repository is committed yet (`frontend/vercel.json` still contai
 
 ### 2.1 Create the web service
 
-1. Render Dashboard → **New → Web Service** → connect the repository.
-2. Settings:
-   - **Root Directory:** `backend`
-   - **Runtime:** Node
-   - **Build Command:** `npm ci --include=dev`
-   - **Pre-Deploy Command:** `npx prisma migrate deploy` (recommended; if your Render plan/UI does not expose pre-deploy commands, run the migration manually as in step 1 whenever a new migration is added)
-   - **Start Command:** `npm start`
-   - **Health Check Path:** `/health`
-   - **Node version:** 20 or newer (set the `NODE_VERSION` environment variable, e.g. `22`, if Render's default differs; `backend/package.json` declares `engines.node >= 20`)
-3. Create the service. Note its URL: `https://<your-service>.onrender.com`.
+**Option A — Blueprint (fastest):** the repository root contains `render.yaml`. In Render choose **New → Blueprint**, pick this repository, and when prompted paste your Neon `DATABASE_URL`. Render creates the service with the settings below and generates `JWT_SECRET` and `IP_HASH_SALT` for you. After the first deploy, add `API_BASE_URL`, `SHORT_BASE_URL` and `CLIENT_URL` in **Environment** (section 2.2), then redeploy.
 
-`npm ci --include=dev` is deliberate: when `NODE_ENV=production` is present during the build, plain `npm ci` would omit `prisma` (a devDependency), breaking both `postinstall` (`prisma generate`) and `npx prisma migrate deploy`. `--include=dev` keeps the local Prisma 6.19.3 CLI available during build/pre-deploy; `npm start` only needs the generated client and runtime dependencies. `npm run build` is not needed on Render.
+**Option B — manual Web Service:** Render Dashboard → **New → Web Service** → connect the repository, then use:
+
+- **Root Directory:** `backend` (must not be left at the repository root)
+- **Runtime:** Node
+- **Build Command:** `npm ci`
+- **Pre-Deploy Command:** leave blank (optional); migrations already run from `npm start`
+- **Start Command:** `npm start`
+- **Health Check Path:** `/health`
+- **Node version:** 20 or newer (set `NODE_VERSION` = `22`; `backend/package.json` declares `engines.node >= 20`)
+
+Create the service and note its URL: `https://<your-service>.onrender.com`.
+
+Why this works with a production install: `prisma` is a regular dependency, so `npm ci` installs it even when `NODE_ENV=production` skips dev dependencies, and `postinstall` can run `prisma generate`. `npm start` runs `prisma migrate deploy && node src/server.js`, so pending migrations are applied on every boot and a fresh Neon database gets its tables automatically. `npm run build` is not needed on Render.
+
+> Upgrading an older deployment? If your Render build command is still `yarn install` or default, change it to `npm ci`, set Start Command to `npm start`, and make sure the service is on the latest commit from `main` (`render.yaml` and the dependency changes live there).
 
 ### 2.2 Environment variables
 
@@ -347,6 +352,14 @@ After saving the env vars, confirm `/api/config` returns `googleAuthEnabled: tru
 
 | Symptom | Likely cause / fix |
 | --- | --- |
+| Render build: `ENOENT ... package.json` or `No package.json found` | **Root Directory** is the repo root. Set it to `backend` (Settings → Build & Deploy), or use the Blueprint. |
+| Render build: `prisma: not found` / `yarn install` failure | Old build settings or an older commit. Set **Build Command** to `npm ci`, **Start Command** to `npm start`, and deploy the latest `main` (Prisma CLI is now a regular dependency). |
+| Render logs: `JWT_SECRET is required when NODE_ENV=production` | `JWT_SECRET` was not saved in Render → Environment, or the service was not redeployed after adding it. Paste a generated 48-byte hex value and save. |
+| Render logs: `... still contains a placeholder` | A template value such as `YOUR-RENDER-SERVICE`, `USER:PASSWORD@HOST/DBNAME`, or `PASTE_...` is still in Environment. Replace it with the real value or delete the unused variable. |
+| Render logs: `JWT_SECRET looks like a placeholder or is too short` | Use a freshly generated value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` (96 characters). |
+| Render logs: `Could not connect to PostgreSQL at <host>` | Bad `DATABASE_URL`. Copy it again from Neon → Connect with **Connection pooling off**, include `?sslmode=require`, paste without quotes. `(P1000)` means wrong user/password; `(P1001)` means wrong host/port or an unreachable/paused Neon project; `(P1003)` means the database name doesn't exist. |
+| Render logs: `the Shortly tables are missing or out of date` | Database is reachable but the migration did not run. Set **Start Command** to `npm start` (runs `prisma migrate deploy` before boot) or run `npx prisma migrate deploy` locally against the same `DATABASE_URL` and redeploy. |
+| Render shows `Application exited early` / `No open ports detected` | Scroll up in the Logs for the `[shortly] ...` line printed just before exit; the messages above explain the cause. Do not set `PORT` manually on Render. |
 | Login succeeds but `/api/auth/me` is `401` right after | Cookie not stored for the frontend origin. Use the Vercel rewrite (same-origin `/api`) with `COOKIE_SAMESITE=lax` and `COOKIE_SECURE=true`; if calling Render directly, use `COOKIE_SAMESITE=none`, `COOKIE_SECURE=true`, and add the frontend origin to `CLIENT_URL`. Check the browser kept `shortly_session` for the frontend domain. |
 | `502 CHECKOUT_FAILED` on Upgrade | Razorpay rejected subscription creation: wrong `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET`, missing/invalid `RAZORPAY_PLAN_ID`, plan from the other mode (test plan with live key), or an inactive Razorpay account. Check Render logs for the Razorpay description. |
 | Checkout opens but payment doesn't activate Pro | `POST /api/billing/verify` failed signature check (keys mismatch or stale deploy) or webhook secret wrong. Check browser Network response and Render logs. |
